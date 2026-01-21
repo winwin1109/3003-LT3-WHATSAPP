@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銷售溝通實戰：精準回應的藝術</title>
+    <style>
+        /* --- 溫暖配色與 WhatsApp 風格 --- */
+        :root {
+            --primary: #075E54; /* WA深綠 */
+            --secondary: #128C7E; /* WA淺綠 */
+            --chat-bg: #E5DDD5; /* WA背景色 */
+            --bubble-user: #DCF8C6; /* 用戶氣泡 */
+            --bubble-client: #FFFFFF; /* 客戶氣泡 */
+            --accent: #E67E22; /* 溫暖橙色 */
+            --error: #C0392B;
+            --text: #333;
+            --bg-page: #FDFBF7;
+        }
+
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; background-color: var(--bg-page); margin: 0; padding: 0; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        
+        .app-container {
+            width: 100%; max-width: 500px; background-color: #fff; height: 100%; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* 標題欄 */
+        .header { background-color: var(--primary); color: white; padding: 15px; display: flex; align-items: center; gap: 10px; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .avatar { width: 45px; height: 45px; background: #fff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; border: 2px solid white; }
+        .contact-info h3 { margin: 0; font-size: 16px; }
+        .contact-info p { margin: 0; font-size: 12px; opacity: 0.8; }
+        .score-badge { margin-left: auto; background: white; color: var(--primary); padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+
+        /* 屏幕切換 */
+        .screen { display: none; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+
+        /* 首頁 & 成績單 */
+        .intro-content { padding: 30px; text-align: center; overflow-y: auto; flex: 1; display: flex; flex-direction: column; justify-content: center; background: var(--bg-page); }
+        .tips-container { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+        .tip-card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); width: 80px; text-align: center; border-top: 4px solid var(--accent); }
+        .tip-icon { font-size: 30px; margin-bottom: 5px; display: block; }
+        .tip-text { font-size: 12px; color: #666; font-weight: bold; }
+
+        .input-group { margin: 20px 0; }
+        .name-input { padding: 12px; width: 80%; border: 2px solid var(--secondary); border-radius: 25px; text-align: center; font-size: 16px; outline: none; transition: 0.3s; }
+        .name-input:focus { border-color: var(--accent); box-shadow: 0 0 8px rgba(230, 126, 34, 0.2); }
+        
+        /* 聊天區域 */
+        .chat-area { flex: 1; background-color: var(--chat-bg); padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); opacity: 0.95; }
+        
+        .message { max-width: 85%; padding: 10px 15px; border-radius: 10px; font-size: 15px; line-height: 1.5; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.1); animation: popIn 0.3s ease-out; word-wrap: break-word;}
+        .msg-client { align-self: flex-start; background: var(--bubble-client); border-top-left-radius: 0; color: #111; }
+        .msg-sales { align-self: flex-end; background: var(--bubble-user); border-top-right-radius: 0; color: #111; }
+        .msg-system { align-self: center; background: rgba(0,0,0,0.3); color: white; font-size: 12px; padding: 5px 12px; border-radius: 20px; margin: 5px 0; text-align: center; max-width: 90%; }
+        
+        .product-img { width: 100%; border-radius: 8px; margin-bottom: 5px; border: 1px solid #ddd; display: block; }
+
+        /* 選項區域 */
+        .options-panel { background: #f0f0f0; padding: 15px; border-top: 1px solid #ddd; display: none; flex-direction: column; gap: 10px; min-height: 220px; }
+        .options-panel.show { display: flex; animation: slideUp 0.3s; }
+        
+        .option-btn { background: white; border: 2px solid white; padding: 12px 15px; border-radius: 10px; text-align: left; cursor: pointer; transition: all 0.2s; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); color: #333; line-height: 1.4; position: relative; }
+        .option-btn:hover { background: #f9f9f9; transform: translateY(-2px); border-color: var(--secondary); }
+        .option-btn.wrong { border-color: var(--error); background: #FDEDEC; color: #922B21; pointer-events: none; }
+        .option-btn.correct { border-color: #27AE60; background: #E8F8F5; color: #145A32; pointer-events: none; }
+        
+        .option-label { font-weight: bold; color: var(--primary); margin-right: 5px; }
+
+        /* 回饋彈窗 (嵌入在對話流中) */
+        .feedback-bubble { background: #FDEDEC; border: 1px solid #F5B7B1; color: #C0392B; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 5px; animation: shake 0.4s; }
+
+        /* 按鈕通用 */
+        .btn { background: var(--secondary); color: white; border: none; padding: 12px 35px; border-radius: 25px; font-size: 18px; cursor: pointer; font-weight: bold; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: 0.2s; }
+        .btn:hover { background: #0e6f63; transform: scale(1.05); }
+        .btn-next-level { background: var(--accent); margin: 20px auto; display: block; }
+        .btn-copy { background: #34495e; font-size: 16px; padding: 10px 25px; margin-bottom: 20px;}
+
+        /* 動畫 */
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 3px; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="screen-intro" class="screen active">
+        <div class="header" style="justify-content:center;">
+            <h3>💬 銷售溝通大師</h3>
+        </div>
+        <div class="intro-content">
+            <h1 style="color:var(--primary); margin-bottom: 5px;">銷售溝通實戰</h1>
+            <h2 style="font-size: 1.2em; color:var(--accent); margin-top: 0;">精準回應的藝術</h2>
+            
+            <p style="color:#666; margin-top: 20px;">一個好的推銷員，不是「最會說」，而是「最會聽」與「最會比較」。</p>
+
+            <div class="tips-container">
+                <div class="tip-card">
+                    <span class="tip-icon">👂</span>
+                    <div class="tip-text">聆聽需求</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">⚖️</span>
+                    <div class="tip-text">比較優劣</div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">🎯</span>
+                    <div class="tip-text">精準推介</div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="player-name" class="name-input" placeholder="請輸入您的名字" maxlength="10">
+            </div>
+            
+            <button class="btn" onclick="startGame()">開始實戰挑戰 👉</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="header">
+            <div class="avatar" id="client-avatar">客</div>
+            <div class="contact-info">
+                <h3 id="client-name">客戶名稱</h3>
+                <p>在線上</p>
+            </div>
+            <div class="score-badge">
+                🏆 <span id="live-score">0</span> 分
+            </div>
+        </div>
+
+        <div class="chat-area" id="chat-box"></div>
+        <div class="options-panel" id="options-box"></div>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <div class="header" style="justify-content:center;">
+            <h3>📊 最終成績單</h3>
+        </div>
+        <div class="intro-content">
+            <div style="font-size:60px; margin-bottom:10px;">🏆</div>
+            <h2 style="color:var(--primary); margin:0;">銷售實戰報告</h2>
+            
+            <div style="background:white; padding:25px; border-radius:15px; margin:20px 0; box-shadow:0 5px 15px rgba(0,0,0,0.05); border-top:5px solid var(--accent); text-align: center;">
+                <p style="margin-bottom:5px;">學員：<span id="result-name" style="font-weight:bold; font-size:1.2em;"></span></p>
+                <hr style="border:0; border-top:1px dashed #ddd; margin:15px 0;">
+                <p style="font-size:1.1em; color:#666;">最終得分</p>
+                <h1 style="font-size:3.5em; color:var(--primary); margin:10px 0;"><span id="final-score">0</span></h1>
+                <p id="final-comment" style="color:var(--accent); font-weight:bold; font-size: 1.1em;"></p>
+            </div>
+            
+            <p style="color:#666; font-size:0.9em; margin-bottom: 10px;">👇 請點擊按鈕複製成績，並發送給老師 👇</p>
+            <button class="btn btn-copy" onclick="copyResult()">📋 一鍵複製成績單</button>
+            <button class="btn" style="background:#95a5a6; font-size:14px; padding:10px 20px;" onclick="location.reload()">🔄 再次挑戰</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- 遊戲腳本數據 (基於標準普通話對話) ---
+    // options 將在運行時隨機打亂，正確答案不需要固定位置
+    const levels = [
+        {
+            id: 1,
+            title: "第一關：保溫瓶選購",
+            clientName: "江楓 (安翠旅行社)",
+            avatar: "江",
+            image: "P1.jpg", 
+            steps: [
+                {
+                    clientMsg: "您好，我是安翠旅行社的江楓，想訂購 100 個保溫瓶送給公司的導遊同事，預算大約四萬元。",
+                    question: "（推銷員應該如何回應？）",
+                    options: [
+                        {
+                            text: "江先生您好！要送給經常在戶外工作的導遊，請問您對耐用度有什麼特別考量嗎？",
+                            correct: true
+                        },
+                        {
+                            text: "江先生您好！我們的保溫瓶都在這裡，您看看要哪一款？",
+                            correct: false,
+                            reaction: "江楓：你們的款式這麼多，我怎麼知道哪個適合？你能不能專業一點？",
+                            analysis: "❌ 錯誤：太被動。推銷員應主動探詢客戶針對「導遊」這個職業的具體需求（如耐用性）。"
+                        },
+                        {
+                            text: "您好，四萬元的預算買 100 個有點少，要不要考慮加點預算？",
+                            correct: false,
+                            reaction: "江楓：四萬元平均每個四百元已經很多了！如果你們覺得少，我找別家。",
+                            analysis: "❌ 錯誤：質疑客戶預算是不禮貌的，且四萬元預算其實非常充足。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "有的，因為是戶外使用，最怕摔壞。你們目錄上的駱心牌和創科牌，哪個比較合適？",
+                    question: "（推銷員應該如何進行比較與推介？）",
+                    options: [
+                        {
+                            text: "如果考量耐用度，創科牌會比駱心牌更優勝。因為駱心牌是玻璃內膽，易碎；而創科牌是不鏽鋼材質，更耐摔，不怕碰撞。",
+                            correct: true
+                        },
+                        {
+                            text: "駱心牌保溫時間長達 16 小時，比創科牌好很多，我建議您買駱心牌，品質比較好。",
+                            correct: false,
+                            reaction: "江楓：保溫久是好，但我剛說了最怕摔壞，玻璃的一摔就碎，不適合導遊帶團用啊。",
+                            analysis: "❌ 錯誤：忽略了客戶最核心的痛點（怕摔壞），導致推介了錯誤產品。"
+                        },
+                        {
+                            text: "兩款都不錯，駱心牌比較復古，創科牌比較現代，看您喜歡哪種風格。",
+                            correct: false,
+                            reaction: "江楓：我不是要買來擺設的，我是要實用的。你能不能針對耐用度分析一下？",
+                            analysis: "❌ 錯誤：只比較了外觀，沒有針對客戶提出的「耐用度」進行功能性比較。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "原來如此，玻璃內膽的確不太適合導遊帶團使用。那價格方面呢？",
+                    question: "（推銷員應該如何運用價格優勢促成交易？）",
+                    options: [
+                        {
+                            text: "價格上創科牌也更有優勢。創科牌只需二百五十元，比駱心牌便宜了一百元，性價比更高，完全符合您的預算！",
+                            correct: true,
+                            // 設定正確選項的後續對話 (補完結尾)
+                            customFollowUp: {
+                                clientReaction: "太好了，那就選創科牌吧，既安全又省錢。",
+                                salesResponse: "沒問題，創科牌不但比駱心牌輕便，而且不鏽鋼設計更適合導遊的戶外工作環境，我馬上為您安排報價。"
+                            }
+                        },
+                        {
+                            text: "駱心牌三百五十元，創科牌二百五十元。如果您選駱心牌，我可以嘗試幫您申請九折。",
+                            correct: false,
+                            reaction: "江楓：我都說了玻璃的不合適，為什麼你一直推銷駱心牌？是不是因為它比較貴？",
+                            analysis: "❌ 錯誤：在客戶已經傾向不鏽鋼款時，不應再試圖用折扣推銷不合適的高價產品。"
+                        },
+                        {
+                            text: "價格不是問題，最重要是好用。您先別管價格，確定要哪款再說。",
+                            correct: false,
+                            reaction: "江楓：我們公司採購是有預算限制的，價格當然是問題！",
+                            analysis: "❌ 錯誤：忽視客戶對預算的關注。透明報價是建立信任的關鍵。"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            id: 2,
+            title: "第二關：無線鼠標採購",
+            clientName: "曾文嘉 (海山科技)",
+            avatar: "曾",
+            image: "P2.jpg",
+            steps: [
+                {
+                    clientMsg: "您好，我是海山科技的採購，想購買 30 個無線鼠標給公司的軟件開發同事使用，預算每個三百元以下。",
+                    question: "（推銷員應該如何回應？）",
+                    options: [
+                        {
+                            text: "曾小姐您好！開發人員對精準度要求很高，請問您看了哪幾款？",
+                            correct: true
+                        },
+                        {
+                            text: "好的，三百元以下的鼠標我們有很多，都在貨架上，您可以隨便挑。",
+                            correct: false,
+                            reaction: "曾文嘉：我就是不想隨便挑才來問專業意見的。開發人員很挑剔，買錯了我會被罵的。",
+                            analysis: "❌ 錯誤：缺乏服務熱誠，未意識到「軟件開發人員」對設備的特殊高要求。"
+                        },
+                        {
+                            text: "三十個太少了，我們一般主要做批發，您要不要湊夠一百個？",
+                            correct: false,
+                            reaction: "曾文嘉：我們公司就這麼多人，不需要一百個。既然你們不屑做小生意，我找別家。",
+                            analysis: "❌ 錯誤：門檻設限且態度傲慢，直接趕走了潛在的長期商業客戶。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "我在看 M185 和 M750，因為同事寫程序講究反應快，這兩款在操作上有什麼區別？",
+                    question: "（推銷員應該如何比較這兩款？）",
+                    options: [
+                        {
+                            text: "兩者差異很大。M185 只是普通的紅光 LED；而 M750 採用了鐳射技術，感應精準度遠勝 M185，即使在光滑表面也能操作自如。",
+                            correct: true
+                        },
+                        {
+                            text: "M750 比較貴，當然比較好；M185 比較便宜，功能就普通一點。一分錢一分貨嘛。",
+                            correct: false,
+                            reaction: "曾文嘉：這我也知道。我需要具體的技術參數差異，去說服老闆為什麼要買貴的。",
+                            analysis: "❌ 錯誤：只用價格論好壞，沒有解釋具體的技術差異（紅光 vs 鐳射），缺乏說服力。"
+                        },
+                        {
+                            text: "兩款其實差不多，都是無線的。M185 比較省電，可能更適合你們。",
+                            correct: false,
+                            reaction: "曾文嘉：怎麼會差不多？寫程式需要很精準的定位，如果鼠標飄移會很影響工作效率的。",
+                            analysis: "❌ 錯誤：提供了錯誤資訊。對於專業用途來說，普通光學和鐳射的精準度差異巨大。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "他們也常常投訴換電池很麻煩，這兩款的電源設計怎麼樣？",
+                    question: "（推銷員應該如何針對此痛點推介？）",
+                    options: [
+                        {
+                            text: "這點也是 M750 較好。M185 需更換 AA 電池，相比之下，M750 內置鋰電池可充電，充三分鐘就能用一天，更環保且方便。",
+                            correct: true
+                        },
+                        {
+                            text: "兩款都要用電池的，不過 M185 的電池可以用很久，應該不麻煩吧。",
+                            correct: false,
+                            reaction: "曾文嘉：M750 明明寫著是充電的，你是不是不熟悉產品？而且我們就是不想買電池。",
+                            analysis: "❌ 錯誤：產品知識錯誤（M750 是充電的），且否定了客戶的感受（覺得換電池麻煩）。"
+                        },
+                        {
+                            text: "換電池很簡單的，幾秒鐘的事。如果怕麻煩，可以多買幾顆電池備用。",
+                            correct: false,
+                            reaction: "曾文嘉：重點不是時間，是不環保而且還要管理電池庫存。看來你沒聽懂我的需求。",
+                            analysis: "❌ 錯誤：試圖教育客戶接受痛點，而不是提供解決方案。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "聽起來 M750 確實比較適合專業用途，但它好像貴很多？",
+                    question: "（推銷員應該如何處理價格異議？）",
+                    options: [
+                        {
+                            text: "雖然 M750 單價（二百五十八元）比 M185（一百四十八元）高，但它的功能性遠超 M185，而且仍在您的三百元預算內，絕對物超所值。",
+                            correct: true
+                        },
+                        {
+                            text: "是啊，有點貴。要不您還是買 M185 吧，能省不少錢。",
+                            correct: false,
+                            reaction: "曾文嘉：可是 M185 滿足不了開發人員的需求啊。我預算明明是三百元，為什麼要讓我買不合用的東西？",
+                            analysis: "❌ 錯誤：為了省錢而犧牲需求匹配度，這是本末倒置。"
+                        },
+                        {
+                            text: "貴是因為它好用。你們是大公司，這點錢應該不算什麼吧？",
+                            correct: false,
+                            reaction: "曾文嘉：公司大不代表可以亂花錢。我們需要的是合理的性價比分析，不是被你評頭論足。",
+                            analysis: "❌ 錯誤：不應評論客戶的財務狀況，這非常不專業且冒犯。"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            id: 3,
+            title: "第三關：會議場地租賃",
+            clientName: "鍾忻 (漢新玩具)",
+            avatar: "鍾",
+            image: "P3.jpg",
+            steps: [
+                {
+                    clientMsg: "您好，我們漢新玩具十二月五日想舉辦一個產品發佈會，大約五十人，想問問有沒有合適的場地？",
+                    question: "（推銷員應該如何回應？）",
+                    options: [
+                        {
+                            text: "鍾小姐您好！根據人數，我們有中環的「馬蹄型」和銅鑼灣的「教室型」會議廳。請問這次發佈會有什麼特別展示需求嗎？",
+                            correct: true
+                        },
+                        {
+                            text: "您好，我們最大的玫瑰廳可以容納 400 人，非常氣派，要不要考慮一下？",
+                            correct: false,
+                            reaction: "鍾忻：我們只有 50 人，租那麼大的廳太浪費錢也太空曠了，不合適。",
+                            analysis: "❌ 錯誤：硬推銷（Hard Sell），完全無視客戶提出的人數限制（50人）。"
+                        },
+                        {
+                            text: "所有場地資料都在網上，你自己看吧，選好了再告訴我。",
+                            correct: false,
+                            reaction: "鍾忻：...你們的服務態度真差。我還是找別家酒店吧。",
+                            analysis: "❌ 錯誤：服務態度惡劣，拒絕提供協助，直接導致客戶流失。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "我們要介紹最新的玩具模型，因為模型比較小，必須要讓觀眾「看清楚產品細節」。",
+                    question: "（推銷員應該如何比較場地設備？）",
+                    options: [
+                        {
+                            text: "那我建議您選馬蹄型會議廳。雖然教室型空間較大，但只有馬蹄型配備了「實物投影機」，能清晰展示細小模型的細節。",
+                            correct: true
+                        },
+                        {
+                            text: "兩個場地都有高清投影機，應該都看得清楚。不過教室型有環迴立體聲，音效比較好。",
+                            correct: false,
+                            reaction: "鍾忻：普通的投影機只能投電腦畫面，沒辦法直接放大實物模型啊！音效對我們展示模型沒幫助。",
+                            analysis: "❌ 錯誤：對產品（實物投影機）功能不熟悉，且強調了客戶不需要的賣點（音效），忽略了核心需求（展示細節）。"
+                        },
+                        {
+                            text: "如果要看清楚細節，不如每人發一個模型讓他們自己傳閱？這樣就不用挑場地了。",
+                            correct: false,
+                            reaction: "鍾忻：這是新品發佈會，模型還沒量產，只有幾個樣品，怎麼傳閱？你需要專業一點。",
+                            analysis: "❌ 錯誤：提出了不切實際的建議，偏離了推銷場地的目標。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "實物投影機確實是我們需要的！那這兩個場地的收費如何？",
+                    question: "（推銷員應該如何運用價格優勢？）",
+                    options: [
+                        {
+                            text: "馬蹄型會議廳不但在設備上更符合您需求，價格也更優惠，每小時只需九百元，比教室型的一千元還要便宜。",
+                            correct: true
+                        },
+                        {
+                            text: "馬蹄型九百元，教室型一千元。教室型雖然貴一點，但空間大一點，坐得舒服點，選貴的吧。",
+                            correct: false,
+                            reaction: "鍾忻：既然馬蹄型設備更合適又更便宜，我為什麼要多花錢租不必要的空間？",
+                            analysis: "❌ 錯誤：錯誤引導。在客戶已經傾向馬蹄型（設備合適）且馬蹄型更便宜時，不應盲目推銷高價選項。"
+                        },
+                        {
+                            text: "價格差不多啦，隨便選一個就行。要不要現在付訂金？",
+                            correct: false,
+                            reaction: "鍾忻：每小時差一百元，全天下來差很多！這不是隨便選的事，我要再考慮一下。",
+                            analysis: "❌ 錯誤：對價格敏感度低，且催促成交的意圖太明顯，會讓客戶感到壓力。"
+                        }
+                    ]
+                },
+                {
+                    clientMsg: "設備更好反而更便宜？那當然選馬蹄型了！",
+                    question: "（推銷員應該如何進行最後的價值總結？）",
+                    options: [
+                        {
+                            text: "是的，馬蹄型會議廳雖然容納人數（五十人）比教室型（六十人）略少，但剛好符合您的人數要求，且設備針對性更強，是性價比最高的選擇。",
+                            correct: true
+                        },
+                        {
+                            text: "好的，那我馬上幫您預訂。不過您要不要再考慮一下玫瑰廳？真的很豪華。",
+                            correct: false,
+                            reaction: "鍾忻：...你為什麼一直推銷玫瑰廳？我對你的專業能力很懷疑。",
+                            analysis: "❌ 錯誤：在成交關頭節外生枝，推銷不合適的產品，會破壞剛建立的信任。"
+                        },
+                        {
+                            text: "沒錯，算你運氣好，剛好有個便宜的適合你。",
+                            correct: false,
+                            reaction: "鍾忻：運氣好？這聽起來好像我很貪小便宜一樣。請注意你的用詞。",
+                            analysis: "❌ 錯誤：用詞不當，貶低了客戶的選擇，顯得不尊重。"
+                        }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    // --- 工具函數：打亂數組順序 ---
+    function shuffle(array) {
+        let currentIndex = array.length,  randomIndex;
+        while (currentIndex != 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    // --- 狀態變量 ---
+    let playerName = "";
+    let totalScore = 0;
+    let currentLevelIdx = 0;
+    let currentStepIdx = 0;
+
+    // --- 函數 ---
+
+    function startGame() {
+        const nameInput = document.getElementById('player-name');
+        if (!nameInput.value.trim()) {
+            alert("請先輸入名字喔！");
+            return;
+        }
+        playerName = nameInput.value;
+        
+        // Reset
+        totalScore = 0;
+        currentLevelIdx = 0;
+        currentStepIdx = 0;
+        
+        updateScoreDisplay();
+        loadLevel(currentLevelIdx);
+        switchScreen('screen-game');
+    }
+
+    function loadLevel(levelIndex) {
+        const level = levels[levelIndex];
+        const chatBox = document.getElementById('chat-box');
+        
+        // 如果是新關卡的第一步，清空並初始化
+        if (currentStepIdx === 0) {
+            chatBox.innerHTML = '';
+            // 更新 Header
+            document.getElementById('client-name').innerText = level.clientName;
+            document.getElementById('client-avatar').innerText = level.avatar;
+            // 插入關卡開始提示
+            chatBox.innerHTML += `<div class="msg-system">--- ${level.title} ---</div>`;
+            // 插入圖片 (如果有)
+            if (level.image) {
+                chatBox.innerHTML += `<img src="${level.image}" class="product-img">`;
+            }
+        }
+
+        // 載入當前步驟
+        loadStep(level.steps[currentStepIdx]);
+    }
+
+    function loadStep(step) {
+        const chatBox = document.getElementById('chat-box');
+        const optionsBox = document.getElementById('options-box');
+        
+        // 1. 顯示客戶訊息
+        addMessage('client', step.clientMsg);
+
+        // 2. 準備選項
+        optionsBox.innerHTML = `<div style="font-size:12px; color:#666; margin-bottom:5px;">${step.question}</div>`;
+        optionsBox.classList.remove('show');
+
+        // 隨機打亂選項順序，但保留正確/錯誤的屬性
+        const shuffledOptions = shuffle([...step.options]);
+        const labels = ['A. ', 'B. ', 'C. '];
+
+        shuffledOptions.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            
+            // 使用 span 包裹標籤，可以設置顏色
+            const labelSpan = `<span class="option-label">${labels[index]}</span>`;
+            btn.innerHTML = labelSpan + opt.text;
+            
+            btn.onclick = () => handleChoice(opt, btn, step);
+            optionsBox.appendChild(btn);
+        });
+
+        // 延遲顯示選項，模擬對方輸入時間
+        setTimeout(() => {
+            optionsBox.classList.add('show');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 1000);
+    }
+
+    function addMessage(type, text) {
+        const chatBox = document.getElementById('chat-box');
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message msg-${type}`;
+        msgDiv.innerHTML = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleChoice(opt, btn, step) {
+        const optionsBox = document.getElementById('options-box');
+        const allBtns = optionsBox.querySelectorAll('.option-btn');
+        
+        // 鎖定所有按鈕，防止重複點擊
+        allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+        // 顯示推銷員的回應 (自己選的選項)
+        addMessage('sales', opt.text);
+
+        if (opt.correct) {
+            // --- 答對 ---
+            btn.classList.add('correct');
+            totalScore += 2;
+            updateScoreDisplay();
+            
+            // 隱藏選項面板
+            optionsBox.classList.remove('show');
+
+            setTimeout(() => {
+                // 如果有設定特殊的「正確後續對話」 (如 Level 1 最後一步)
+                if (opt.customFollowUp) {
+                    addMessage('client', opt.customFollowUp.clientReaction);
+                    setTimeout(() => {
+                        addMessage('sales', opt.customFollowUp.salesResponse);
+                        setTimeout(() => nextStep(), 1500);
+                    }, 1000);
+                } else {
+                    // 正常流程
+                    nextStep();
+                }
+            }, 1000);
+
+        } else {
+            // --- 答錯 ---
+            btn.classList.add('wrong');
+            totalScore -= 1;
+            updateScoreDisplay();
+
+            // 模擬客戶真實反應 + 分析
+            setTimeout(() => {
+                // 客戶憤怒/困惑回應
+                addMessage('client', opt.reaction);
+                
+                // 系統分析
+                setTimeout(() => {
+                    const chatBox = document.getElementById('chat-box');
+                    const feedbackDiv = document.createElement('div');
+                    feedbackDiv.className = 'feedback-bubble';
+                    feedbackDiv.innerText = opt.analysis;
+                    chatBox.appendChild(feedbackDiv);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+
+                    // 重新開放按鈕供選擇 (除了已選錯的)
+                    allBtns.forEach(b => {
+                        if (!b.classList.contains('wrong')) {
+                            b.style.pointerEvents = 'auto';
+                        }
+                    });
+                }, 800);
+            }, 800);
+        }
+    }
+
+    function nextStep() {
+        const level = levels[currentLevelIdx];
+        currentStepIdx++;
+
+        if (currentStepIdx < level.steps.length) {
+            // 還有下一步驟
+            loadStep(level.steps[currentStepIdx]);
+        } else {
+            // 關卡結束，進入下一關或結算
+            setTimeout(() => {
+                showLevelCompleteBtn();
+            }, 1000);
+        }
+    }
+
+    function showLevelCompleteBtn() {
+        const chatBox = document.getElementById('chat-box');
+        const btnDiv = document.createElement('div');
+        
+        const isLastLevel = currentLevelIdx === levels.length - 1;
+        const btnText = isLastLevel ? "查看最終成績單 📊" : "完成本關，進入下一關 ➡";
+        
+        btnDiv.innerHTML = `<button class="btn btn-next-level" onclick="nextLevel()">${btnText}</button>`;
+        chatBox.appendChild(btnDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function nextLevel() {
+        currentLevelIdx++;
+        currentStepIdx = 0;
+
+        if (currentLevelIdx < levels.length) {
+            loadLevel(currentLevelIdx);
+        } else {
+            showFinalReport();
+        }
+    }
+
+    function showFinalReport() {
+        switchScreen('screen-result');
+        document.getElementById('result-name').innerText = playerName;
+        document.getElementById('final-score').innerText = totalScore;
+        
+        // 滿分計算: (3 + 4 + 4) steps * 2 = 22 points
+        const comment = document.getElementById('final-comment');
+        if (totalScore >= 20) {
+            comment.innerText = "🌟 完美無瑕！你是天生的金牌銷售員！";
+        } else if (totalScore >= 12) {
+            comment.innerText = "👏 非常優秀！你已經掌握了精準回應的技巧！";
+        } else {
+            comment.innerText = "💪 繼續加油！多注意聆聽客戶的深層需求。";
+        }
+    }
+
+    function updateScoreDisplay() {
+        document.getElementById('live-score').innerText = totalScore;
+    }
+
+    function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function copyResult() {
+        const name = document.getElementById('result-name').innerText;
+        const score = document.getElementById('final-score').innerText;
+        const comment = document.getElementById('final-comment').innerText;
+        
+        const textToCopy = `【銷售溝通實戰成績單】\n學員：${name}\n得分：${score}\n評語：${comment}\n老師，這是我完成的練習！`;
+        
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            alert("成績單已複製成功！\n\n請切換到聊天室，貼上並發送給老師。");
+        }).catch(err => {
+            alert("複製失敗，請手動截圖。");
+        });
+    }
+
+</script>
+
+</body>
+</html>
